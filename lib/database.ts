@@ -62,12 +62,13 @@ export async function writeData<T>(filename: string, data: T[]): Promise<void> {
 
 export async function createRecord<T extends { id?: string }>(filename: string, record: Omit<T, 'id' | 'createdAt' | 'updatedAt'>): Promise<T> {
   const data = await readData<T>(filename)
-  const newRecord = {
+  const created = {
     ...record,
     id: (crypto as any).randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2),
     createdAt: new Date(),
     updatedAt: new Date()
-  } as T
+  }
+  const newRecord = created as unknown as T
   
   data.push(newRecord)
   await writeData(filename, data)
